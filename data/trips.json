@@ -1,0 +1,76 @@
+{
+  "_comment": "Synthetic sample data for the Cityflo take-home. Fields: scheduled_departure and actual_departure are ISO 8601 timestamps (IST, +05:30). A trip is LATE if actual_departure exceeds scheduled_departure by more than LATE_THRESHOLD_MINUTES (see server.py — currently 5 min). Route IDs follow the pattern CFR-XX where XX is a short corridor code. Vehicle IDs use real MH-04 prefix with CF (Cityflo) plates.",
+  "routes": {
+    "CFR-T1": "Thane Station → BKC (Bandra Kurla Complex)",
+    "CFR-A2": "Andheri (W) → Lower Parel",
+    "CFR-V3": "Vashi → BKC"
+  },
+  "trips": [
+    {
+      "trip_id": "TRP-1001",
+      "route_id": "CFR-T1",
+      "route_name": "Thane Station → BKC",
+      "vehicle_id": "MH-04-CF-221",
+      "date": "2026-08-18",
+      "scheduled_departure": "2026-08-18T08:00:00+05:30",
+      "actual_departure": "2026-08-18T08:03:00+05:30",
+      "scheduled_arrival": "2026-08-18T08:55:00+05:30",
+      "actual_arrival": "2026-08-18T08:57:00+05:30"
+    },
+    {
+      "trip_id": "TRP-1002",
+      "route_id": "CFR-T1",
+      "route_name": "Thane Station → BKC",
+      "vehicle_id": "MH-04-CF-221",
+      "date": "2026-08-18",
+      "scheduled_departure": "2026-08-18T18:00:00+05:30",
+      "actual_departure": "2026-08-18T18:22:00+05:30",
+      "scheduled_arrival": "2026-08-18T18:55:00+05:30",
+      "actual_arrival": "2026-08-18T19:20:00+05:30"
+    },
+    {
+      "trip_id": "TRP-1003",
+      "route_id": "CFR-T1",
+      "route_name": "Thane Station → BKC",
+      "vehicle_id": "MH-04-CF-305",
+      "date": "2026-08-19",
+      "scheduled_departure": "2026-08-19T08:00:00+05:30",
+      "actual_departure": "2026-08-19T07:59:00+05:30",
+      "scheduled_arrival": "2026-08-19T08:55:00+05:30",
+      "actual_arrival": "2026-08-19T08:54:00+05:30"
+    },
+    {
+      "trip_id": "TRP-1004",
+      "route_id": "CFR-A2",
+      "route_name": "Andheri (W) → Lower Parel",
+      "vehicle_id": "MH-04-CF-119",
+      "date": "2026-08-18",
+      "scheduled_departure": "2026-08-18T09:00:00+05:30",
+      "actual_departure": "2026-08-18T09:18:00+05:30",
+      "scheduled_arrival": "2026-08-18T09:45:00+05:30",
+      "actual_arrival": "2026-08-18T10:05:00+05:30"
+    },
+    {
+      "trip_id": "TRP-1005",
+      "route_id": "CFR-A2",
+      "route_name": "Andheri (W) → Lower Parel",
+      "vehicle_id": "MH-04-CF-119",
+      "date": "2026-08-19",
+      "scheduled_departure": "2026-08-19T09:00:00+05:30",
+      "actual_departure": "2026-08-19T09:02:00+05:30",
+      "scheduled_arrival": "2026-08-19T09:45:00+05:30",
+      "actual_arrival": "2026-08-19T09:48:00+05:30"
+    },
+    {
+      "trip_id": "TRP-1006",
+      "route_id": "CFR-V3",
+      "route_name": "Vashi → BKC",
+      "vehicle_id": "MH-04-CF-402",
+      "date": "2026-08-18",
+      "scheduled_departure": "2026-08-18T07:30:00+05:30",
+      "actual_departure": "2026-08-18T07:31:00+05:30",
+      "scheduled_arrival": "2026-08-18T08:15:00+05:30",
+      "actual_arrival": "2026-08-18T08:17:00+05:30"
+    }
+  ]
+}

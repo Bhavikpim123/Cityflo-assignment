@@ -1,22 +1,11 @@
 """
-Cityflo On-Time Performance MCP Server
-========================================
+on-time performance MCP server for Cityflo take-home
 
-A small, auditable MCP server exposing 3 deterministic tools that let an
-operations user (the brief's "Priya") answer: "was a route late, by how
-much, and which trips is that based on?"
+three tools: was a route late, how late, and show me the raw trips.
+kept it simple on purpose — the brief said 2-3 tools, and I think
+the whole point is auditability, not feature count.
 
-Design principles (see README for the full rationale):
-  1. Deterministic  - same input always produces the same output. No LLM
-     calls, no randomness inside any tool.
-  2. Auditable      - every aggregate number returned includes the
-     trip_ids it was computed from, so any figure can be traced back to
-     raw records.
-  3. Transparent    - there is no mechanism anywhere in this server for
-     suppressing, adjusting, or hiding data for a specific vehicle,
-     route, or date. See DISAGREEMENTS.md for why that matters here.
-
-Run with:
+run with:
     pip install -r requirements.txt
     python server.py
 """
@@ -28,29 +17,26 @@ from typing import Optional
 
 from mcp.server.mcpserver.server import MCPServer
 
-# Path to synthetic trip data, relative to this file
 DATA_PATH = Path(__file__).parent / "data" / "trips.json"
 
-# A trip is "late" if its actual departure is more than this many minutes
-# after its scheduled departure. This is a stated assumption, not a hidden
-# one — change it here and every tool picks it up automatically.
+# 5 min felt like the obvious default but honestly for a premium product
+# like Cityflo it might should be 3. keeping it as a named constant so
+# it's easy to change without hunting through the logic.
 LATE_THRESHOLD_MINUTES = 5
 
 mcp = MCPServer("cityflo-otp")
 
 
 def _load_trips() -> list[dict]:
+    # re-reads the file every call — fine for a small dataset,
+    # would cache this in production
     with open(DATA_PATH) as f:
         return json.load(f)["trips"]
 
 
 def _delay_minutes(trip: dict) -> float:
-    """
-    Minutes late at departure. Negative = departed early.
-    Measured from scheduled_departure to actual_departure only.
-    Arrival delay is available in the raw trip data but not used for
-    the late/on-time verdict — departure slip is what passengers feel.
-    """
+    # departure slip only, not arrival — that's what the passenger
+    # actually experiences. negative means it left early.
     scheduled = datetime.fromisoformat(trip["scheduled_departure"])
     actual = datetime.fromisoformat(trip["actual_departure"])
     return round((actual - scheduled).total_seconds() / 60, 1)
@@ -64,6 +50,7 @@ def _filter_trips(
     date_from: Optional[str] = None,
     date_to: Optional[str] = None,
 ) -> list[dict]:
+    # nothing fancy here, just filtering down the list
     result = trips
     if route_id:
         result = [t for t in result if t["route_id"] == route_id]
@@ -81,28 +68,24 @@ def _filter_trips(
 @mcp.tool()
 def check_route_status(route_id: str, date: str) -> dict:
     """
-    Was this route late on this date, and by how much?
+    Was this route late on this date?
 
-    Args:
-        route_id: e.g. "CFR-T1" (Thane → BKC)
-        date: ISO date, e.g. "2026-08-18"
+    Returns a verdict plus a per-trip breakdown — every number here
+    can be checked against the raw trips.
 
-    Returns a per-trip breakdown plus a route-level verdict for that date.
-    Every figure cites the trip_id(s) it came from so any number can be
-    verified against raw data.
+    route_id: e.g. "CFR-T1" (Thane -> BKC)
+    date: "2026-08-18"
     """
     trips = _filter_trips(_load_trips(), route_id=route_id, date=date)
 
     if not trips:
+        # important: no_data is NOT the same as on_time.
+        # a route that didn't run is not a route that ran perfectly.
         return {
             "route_id": route_id,
             "date": date,
             "status": "no_data",
-            "message": (
-                "No trips found for this route and date. This is distinct "
-                "from on_time — the route may not have run, or the date/ID "
-                "may be wrong."
-            ),
+            "message": "no trips found — route may not have run, or wrong date/ID",
             "source_trip_ids": [],
         }
 
@@ -133,15 +116,13 @@ def check_route_status(route_id: str, date: str) -> dict:
 @mcp.tool()
 def get_trip_details(route_id: str, date: str) -> dict:
     """
-    Return the raw trips behind a route/date so a human can verify
-    any on-time-performance figure by hand.
+    Pull the raw trips for a route + date.
 
-    Args:
-        route_id: e.g. "CFR-T1"
-        date: ISO date, e.g. "2026-08-18"
+    Use this to double-check whatever check_route_status returned.
+    All the timestamps are there so you can verify the maths yourself.
 
-    Use this when check_route_status or summarize_route_performance
-    returns a number you want to trace back to source records.
+    route_id: e.g. "CFR-T1"
+    date: "2026-08-18"
     """
     trips = _filter_trips(_load_trips(), route_id=route_id, date=date)
     return {
@@ -155,17 +136,13 @@ def get_trip_details(route_id: str, date: str) -> dict:
 @mcp.tool()
 def summarize_route_performance(route_id: str, date_from: str, date_to: str) -> dict:
     """
-    Aggregate on-time performance for a route across a date range.
+    On-time rate + delay stats for a route over a date range.
 
-    Args:
-        route_id: e.g. "CFR-T1"
-        date_from: ISO date, inclusive, e.g. "2026-08-18"
-        date_to: ISO date, inclusive, e.g. "2026-08-19"
+    Includes which specific trips were late so you can go look at them.
+    Every trip counts equally — no per-vehicle adjustments, no smoothing.
 
-    Returns on-time rate and average/worst delay, all traceable to
-    specific trip_ids. No figure here is smoothed, rounded away, or
-    adjusted per vehicle — every trip in the range counts equally,
-    regardless of which vehicle ran it.
+    route_id: e.g. "CFR-T1"
+    date_from / date_to: ISO dates, both inclusive
     """
     trips = _filter_trips(
         _load_trips(), route_id=route_id, date_from=date_from, date_to=date_to

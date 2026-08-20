@@ -1,5 +1,5 @@
 {
-  "_comment": "Synthetic sample data for the Cityflo take-home. Fields: scheduled_departure and actual_departure are ISO 8601 timestamps (IST, +05:30). A trip is LATE if actual_departure exceeds scheduled_departure by more than LATE_THRESHOLD_MINUTES (see server.py — currently 5 min). Route IDs follow the pattern CFR-XX where XX is a short corridor code. Vehicle IDs use real MH-04 prefix with CF (Cityflo) plates.",
+  "_comment": "fake data for the take-home — 6 trips across 3 mumbai corridors, 2 dates. timestamps are IST (+05:30). made up the delays to cover the interesting cases: one big late (22 min peak hour), one borderline (2 min, under threshold), one early departure.",
   "routes": {
     "CFR-T1": "Thane Station → BKC (Bandra Kurla Complex)",
     "CFR-A2": "Andheri (W) → Lower Parel",

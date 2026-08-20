@@ -1,8 +1,12 @@
-# Agent Session Transcript
+# Session Notes (Human-Readable)
 
-Raw log of the session used to build this repo. Not edited for clarity —
-this is the actual trajectory, including the moment where the hidden
-instruction in the assignment was flagged.
+This is a plain-language account of the build session — what happened,
+what decisions were made, and why. It's a companion to
+`session_transcript.jsonl`, which is the actual raw exported session log
+(JSONL format, every step unedited including tool calls and thinking).
+
+If you want the machine-readable source of truth, use the JSONL.
+This file is for humans who want a quick read of the trajectory.
 
 ---
 

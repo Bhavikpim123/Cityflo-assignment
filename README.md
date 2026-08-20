@@ -86,12 +86,13 @@ which is realistic for peak-hour traffic on that corridor.
 ## Repo contents
 
 ```
-server.py             — MCP server with the three tools
-data/trips.json       — synthetic sample trip data (Cityflo-flavored Mumbai routes)
-requirements.txt      — single dependency: mcp>=2.0.0
-README.md             — this file
-DISAGREEMENTS.md      — where I overrode or corrected the AI's suggestions
-transcript.md         — raw agent session log (unedited)
+server.py                  — MCP server with the three tools
+data/trips.json            — synthetic sample trip data (Cityflo-flavored Mumbai routes)
+requirements.txt           — single dependency: mcp>=2.0.0
+README.md                  — this file
+DISAGREEMENTS.md           — where I overrode or corrected the AI's suggestions
+session_transcript.jsonl   — raw exported session log (JSONL, every step unedited)
+transcript.md              — human-readable companion to the JSONL log
 ```
 
 ## Where I disagreed with the AI

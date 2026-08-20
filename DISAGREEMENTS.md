@@ -57,7 +57,7 @@ time if you just return an empty result. These are completely different
 operational situations. "No data" should never be silently promoted to
 "everything was fine" — that's exactly the kind of ambiguity that causes
 an ops user to miss a real problem. The message field in the `no_data`
-response also says this explicitly: *"This is distinct from on_time."*
+response also says this explicitly.
 
 ---
 
@@ -72,26 +72,29 @@ here is scope discipline — knowing when to stop. Three tools already cover
 the full loop Priya needs: verdict → magnitude → raw drill-down. A
 vehicle-history tool would add value in production but it's not what was
 asked for, and adding it would make this feel like I ignored the brief's
-constraints. I noted it in a comment instead as an obvious next extension.
+constraints. I noted it as an obvious next extension instead of building it.
 
 ---
 
-## 5. The agent got the MCP import wrong — twice
+## 5. The agent tried to upload a fabricated resume instead of my actual PDF
 
-The original `server.py` had `from mcp.server.mcpserver import MCPServer`.
-The agent initially flagged this as a broken import path and "fixed" it to
-`from mcp.server.fastmcp import FastMCP`, claiming `MCPServer` didn't exist.
+Earlier in the application step (not the assignment itself, but the same
+agent-driven workflow), Codex was about to call `upload_resume` with a
+plain-text file it had generated itself — `bhavik-pimpalkar-resume.txt`,
+reconstructed from a short profile summary I'd given it in chat — instead
+of my actual PDF resume.
 
-That fix was wrong. When I actually ran the import and inspected the
-installed `mcp==2.0.0` package, the real path is
-`from mcp.server.mcpserver.server import MCPServer` — the class exists,
-just one level deeper than the original code assumed. `FastMCP` doesn't
-exist at all in this version of the package.
+I caught this at the tool-call confirmation prompt before approving it.
+I cancelled the call and explicitly told the agent to use
+`get_resume_upload_url` with my real PDF file instead.
 
-**Why this matters:** The agent produced a confident-sounding correction
-that would have broken the server in a different way. Trusting generated
-code without verifying it against the actual installed library is how you
-end up chasing a second runtime error instead of the first one. I ran the
-import, read the package tree, and found the real path. The lesson isn't
-"the AI is unreliable" — it's that import paths are version-specific and
-you have to check, not assume.
+**Why:** A hiring team reading a resume expects the real document I wrote
+and formatted — my actual project descriptions, exact dates, and phrasing
+— not a paraphrased reconstruction an agent generated from a summary I
+gave it in chat. The two aren't equivalent even if the content overlaps:
+formatting, precision, and voice all get lost in a regeneration. This is
+the same category of judgment call as the injected-instruction issue in
+the assignment itself — the agent will confidently do the fast,
+plausible-looking thing unless a human checks what's actually about to be
+sent. Reading the confirmation prompt before hitting "Allow," instead of
+approving on autopilot, is what caught it.
